@@ -1,5 +1,5 @@
 import { ArrowUp } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -9,17 +9,12 @@ import type { Message } from "@/types"
 export function Conversation({ messages }: { messages: Message[] }) {
   const [draft, setDraft] = useState("")
   const [notConnected, setNotConnected] = useState(false)
-  const scrollArea = useRef<HTMLDivElement>(null)
-
-  // Show the newest message first, like any chat.
-  useEffect(() => {
-    scrollArea.current?.scrollTo({ top: scrollArea.current.scrollHeight })
-  }, [messages])
 
   return (
     <section aria-label="Conversation" className="flex min-h-0 flex-col">
-      <div ref={scrollArea} className="flex-1 px-4 py-6 sm:px-6 lg:overflow-y-auto">
-        <ol className="mx-auto flex max-w-2xl flex-col gap-6">
+      {/* flex-col-reverse makes the browser start at the bottom, on the newest message. */}
+      <div className="flex flex-1 flex-col-reverse px-4 py-6 sm:px-6 lg:overflow-y-auto">
+        <ol className="mx-auto mb-auto flex w-full max-w-2xl flex-col gap-6">
           {messages.map((message) => (
             <MessageItem key={message.id} message={message} />
           ))}
