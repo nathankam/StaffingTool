@@ -40,10 +40,26 @@ def test_a_lead_sees_only_the_people_booked_on_their_projects(connection, data):
     assert ids(connection, "people") == {data.mine.person}
 
 
-def test_a_lead_cannot_work_out_who_is_available(connection, data):
+@pytest.mark.parametrize("status", ["refused", "cancelled"])
+def test_a_lead_still_sees_a_person_after_the_booking_ended(connection, data, status):
+    connection.execute(
+        "update bookings set status = %s where person_id = %s", [status, data.mine.person]
+    )
     act_as_user(connection, data.lead)
 
-    assert count(connection, "person_skills") == 0
+    assert ids(connection, "people") == {data.mine.person}
+
+
+def test_a_lead_sees_the_levels_of_only_the_people_booked_on_their_projects(connection, data):
+    act_as_user(connection, data.lead)
+
+    rows = connection.execute("select person_id, level from person_skills").fetchall()
+    assert rows == [{"person_id": data.mine.person, "level": "senior"}]
+
+
+def test_a_lead_cannot_see_time_off(connection, data):
+    act_as_user(connection, data.lead)
+
     assert count(connection, "time_off") == 0
 
 

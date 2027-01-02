@@ -1,6 +1,7 @@
 -- Who may READ which rows (row level security, RLS).
 --
 --   Account Lead      their own projects, with everything in them, and the people booked on them
+--                     with their skills and levels, but never anyone's time off
 --   Staffing Manager  everything
 --   Leadership        everything
 --
@@ -85,7 +86,8 @@ create policy "if the request version is visible" on bookings
     select 1 from request_versions where request_versions.id = bookings.request_version_id
   ));
 
--- A lead sees a person only once that person is booked on one of their projects.
+-- A lead sees a person only once that person is booked on one of their projects. They keep
+-- seeing the person if the booking is refused or cancelled, because they already know the name.
 create policy "if booked on a visible project, or everything" on people
   for select to authenticated
   using (
@@ -93,10 +95,12 @@ create policy "if booked on a visible project, or everything" on people
     or exists (select 1 from bookings where bookings.person_id = people.id)
   );
 
--- A lead must not work out who is available, so these two stay hidden from them.
-create policy "everything only" on person_skills
-  for select to authenticated using ((select private.sees_everything()));
+-- A lead needs the level to judge a compromise, such as mid-level instead of senior.
+create policy "if the person is visible" on person_skills
+  for select to authenticated
+  using (exists (select 1 from people where people.id = person_skills.person_id));
 
+-- A lead must not work out who is available, so time off stays hidden from them.
 create policy "everything only" on time_off
   for select to authenticated using ((select private.sees_everything()));
 
