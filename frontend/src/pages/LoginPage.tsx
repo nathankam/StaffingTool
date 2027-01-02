@@ -1,16 +1,16 @@
-import { ArrowRight, ChartColumn, MessageSquareText, UsersRound } from "lucide-react"
 import { useState } from "react"
 
 import { signIn } from "@/api"
 import { Logo } from "@/components/Logo"
+import { PixelArrow } from "@/components/PixelArrow"
 import { SunsetBlocks } from "@/components/SunsetBlocks"
 import { ROLE_NAMES } from "@/lib/roles"
 import type { Role, User } from "@/types"
 
-const CHOICES: { role: Role; icon: typeof UsersRound; description: string }[] = [
-  { role: "account_lead", icon: MessageSquareText, description: "Ask for people for a customer" },
-  { role: "staffing_manager", icon: UsersRound, description: "Decide who goes where" },
-  { role: "leadership", icon: ChartColumn, description: "See staffing across all customers" },
+const CHOICES: { role: Role; description: string }[] = [
+  { role: "account_lead", description: "Ask for people for a customer" },
+  { role: "staffing_manager", description: "Decide who goes where" },
+  { role: "leadership", description: "See staffing across all customers" },
 ]
 
 export function LoginPage({ onSignedIn }: { onSignedIn: (user: User) => void }) {
@@ -29,41 +29,40 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (user: User) => void }) 
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <main className="flex flex-col px-6 py-6 sm:px-12">
-        <Logo />
-        <div className="my-auto w-full max-w-md py-12">
-          <h1 className="text-4xl leading-[1.1] sm:text-5xl">The right people, on the right project.</h1>
-          <p className="mt-4 text-muted-foreground">Choose a role to sign in. All the data is fictional.</p>
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <main className="flex flex-col">
+        <div className="flex h-12 shrink-0 items-center border-b bg-muted px-6 sm:px-12">
+          <Logo />
+        </div>
 
-          <div className="mt-8 flex flex-col gap-2.5">
-            {CHOICES.map(({ role, icon: Icon, description }) => (
-              <button
-                key={role}
-                onClick={() => handleClick(role)}
-                disabled={signingInAs !== null}
-                className="group flex items-center gap-4 rounded-lg border bg-card p-4 text-left shadow-card transition-colors hover:border-foreground disabled:opacity-60"
-              >
-                <Icon className="size-5 shrink-0 text-sun-5" />
-                <span className="flex-1">
-                  <span className="block font-medium">{ROLE_NAMES[role]}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {signingInAs === role ? "Signing in…" : description}
-                  </span>
-                </span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground" />
-              </button>
-            ))}
-          </div>
-
+        <div className="my-auto px-6 py-14 sm:px-12">
+          <h1 className="max-w-xl text-5xl tracking-[-0.02em] sm:text-7xl">The right people on the right project.</h1>
+          <p className="mt-6">Choose a role to sign in. All the data is fictional.</p>
           {error && (
-            <p role="alert" className="mt-4 rounded-md bg-attention px-4 py-3 text-sm text-attention-foreground">
+            <p role="alert" className="mt-6 max-w-xl rounded-md bg-attention px-4 py-3 text-attention-foreground">
               {error}
             </p>
           )}
         </div>
+
+        <div className="divide-y border-t">
+          {CHOICES.map(({ role, description }) => (
+            <button
+              key={role}
+              onClick={() => handleClick(role)}
+              disabled={signingInAs !== null}
+              className="group flex w-full items-center gap-4 px-6 py-5 text-left transition-colors -outline-offset-2 hover:bg-muted disabled:opacity-60 sm:px-12"
+            >
+              <span className="flex-1">
+                <span className="block font-display text-2xl font-medium">{ROLE_NAMES[role]}</span>
+                <span className="block text-muted-foreground">{signingInAs === role ? "Signing in…" : description}</span>
+              </span>
+              <PixelArrow className="h-4 transition-transform group-hover:translate-x-1 group-hover:text-sun-3" />
+            </button>
+          ))}
+        </div>
       </main>
-      <div className="hidden bg-muted lg:block">
+      <div className="hidden border-l lg:block">
         <SunsetBlocks />
       </div>
     </div>

@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
 import type { Role } from "@/types"
 
 type Content = {
@@ -60,19 +59,21 @@ const CONTENT: Record<Exclude<Role, "account_lead">, Content> = {
 export function HomePage({ role }: { role: keyof typeof CONTENT }) {
   const { title, views } = CONTENT[role]
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-3xl">{title}</h1>
-      <p className="mt-2 text-muted-foreground">These screens aren’t built yet. This is what each one will answer.</p>
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+    <main>
+      <div className="px-4 py-12 sm:px-12 sm:py-20">
+        <h1 className="text-4xl tracking-[-0.01em] sm:text-[56px] sm:leading-[60px]">{title}</h1>
+        <p className="mt-5 text-muted-foreground">These screens aren’t built yet. This is what each one will answer.</p>
+      </div>
+      <div className="grid border-y max-md:divide-y md:grid-cols-3 md:divide-x">
         {views.map((view) => (
-          <Card key={view.name} className="flex flex-col p-5">
+          <section key={view.name} className="p-6 sm:px-12 sm:py-10">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">{view.name}</p>
-              <Badge variant="outline">{view.step}</Badge>
+              <p className="label">{view.name}</p>
+              <Badge>{view.step}</Badge>
             </div>
-            <h2 className="mt-3 text-lg leading-snug">{view.question}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{view.description}</p>
-          </Card>
+            <h2 className="mt-8 text-2xl">{view.question}</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">{view.description}</p>
+          </section>
         ))}
       </div>
     </main>

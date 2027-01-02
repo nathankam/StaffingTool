@@ -26,8 +26,8 @@ export function RequestCard({ request }: { request: StaffingRequest }) {
     <Card>
       <div className="flex items-start justify-between gap-3 p-5 pb-4">
         <div>
-          <p className="text-sm text-muted-foreground">{TYPE_NAMES[request.type]}</p>
-          <h2 className="text-lg">{request.main_skill ?? "Skill not known yet"}</h2>
+          <p className="label">{TYPE_NAMES[request.type]}</p>
+          <h2 className="mt-1.5 text-2xl">{request.main_skill ?? "Skill not known yet"}</h2>
         </div>
         <Badge>{STATUS_NAMES[request.status]}</Badge>
       </div>
@@ -61,8 +61,8 @@ function Detail({ label, value }: { label: string; value: string | number | null
   const missing = value === null
   return (
     <div className={cn(missing && "-m-1.5 rounded-md border border-dashed border-attention-border bg-attention p-1.5")}>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-0.5 text-sm font-medium", missing && "text-attention-foreground")}>
+      <dt className="text-[13px] text-muted-foreground">{label}</dt>
+      <dd className={cn("mt-0.5 font-display font-medium", missing && "text-attention-foreground")}>
         {missing ? "Not answered yet" : value}
       </dd>
     </div>
@@ -71,7 +71,7 @@ function Detail({ label, value }: { label: string; value: string | number | null
 
 const ANSWERS = {
   likely: { name: "Likely", color: "bg-positive text-positive-foreground" },
-  uncertain: { name: "Uncertain", color: "bg-muted text-foreground" },
+  uncertain: { name: "Uncertain", color: "bg-strong text-foreground" },
   not_as_asked: { name: "Not as asked", color: "bg-attention text-attention-foreground" },
 }
 
@@ -80,7 +80,7 @@ function Indication({ answer, text }: NonNullable<StaffingRequest["indication"]>
   const { name, color } = ANSWERS[answer]
   return (
     <div className={cn("mx-5 mt-5 rounded-md px-4 py-3 text-sm", color)}>
-      <p className="font-semibold">{name}</p>
+      <p className="font-display text-base font-medium">{name}</p>
       <p className="mt-0.5 leading-relaxed">{text}</p>
     </div>
   )

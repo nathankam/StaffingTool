@@ -16,14 +16,16 @@ export function ProjectPage() {
 
   return (
     <main className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b bg-card px-4 py-3.5 sm:px-6">
-        <h1 className="text-xl">{project.customer}</h1>
-        <ul className="flex flex-wrap gap-x-5 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b px-4 py-5 sm:px-6">
+        <h1 className="text-3xl tracking-[-0.01em]">{project.customer}</h1>
+        <ul className="flex flex-wrap gap-1.5">
           {facts.map((fact) => (
-            <li key={fact}>{fact}</li>
+            <li key={fact}>
+              <Badge>{fact}</Badge>
+            </li>
           ))}
         </ul>
-        <Badge className="ml-auto">Example content</Badge>
+        <Badge variant="attention" className="ml-auto">Example content</Badge>
       </div>
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_27rem] xl:grid-cols-[minmax(0,1fr)_30rem]">

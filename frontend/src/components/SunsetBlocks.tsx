@@ -1,18 +1,33 @@
-// A decorative skyline of blocks in the sunset colours, two rows per colour.
+// A decorative skyline of square blocks in the sunset colours, on a thin grid.
 
-const ROW_COLORS = ["bg-sun-1", "bg-sun-2", "bg-sun-3", "bg-sun-4", "bg-sun-5"].flatMap((color) => [color, color])
-// How many blocks each of the 12 columns has, counted from the bottom.
-const COLUMN_HEIGHTS = [1, 2, 2, 3, 5, 4, 6, 7, 6, 8, 10, 9]
+const COLORS = ["fill-sun-1", "fill-sun-2", "fill-sun-3", "fill-sun-4", "fill-sun-5"]
+const ROWS = 10
+// How many blocks each column has, counted from the bottom.
+const COLUMN_HEIGHTS = [1, 2, 2, 3, 5, 4, 6, 8, 7, 10]
 
 export function SunsetBlocks() {
   return (
-    <div aria-hidden className="grid h-full grid-cols-12 grid-rows-10">
-      {ROW_COLORS.flatMap((color, row) =>
-        COLUMN_HEIGHTS.map((height, column) => {
-          const filled = ROW_COLORS.length - row <= height
-          return <div key={`${row}-${column}`} className={filled ? color : undefined} />
+    // "slice" fills the whole area and keeps the blocks square, by cutting off the top left.
+    <svg aria-hidden viewBox="0 0 10 10" preserveAspectRatio="xMaxYMax slice" className="size-full">
+      {COLUMN_HEIGHTS.flatMap((height, x) =>
+        Array.from({ length: ROWS }, (_, y) => {
+          const filled = ROWS - y <= height
+          // Two rows per colour, with the deepest red at the bottom.
+          const color = filled ? COLORS[Math.floor(y / 2)] : "fill-strong"
+          return (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width={1}
+              height={1}
+              className={`${color} stroke-black/10`}
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+            />
+          )
         }),
       )}
-    </div>
+    </svg>
   )
 }

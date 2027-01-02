@@ -28,7 +28,7 @@ export function Conversation({ messages }: { messages: Message[] }) {
           setNotConnected(true)
         }}
       >
-        <div className="flex items-end gap-2 rounded-lg border bg-card p-2 shadow-card focus-within:border-ring">
+        <div className="flex items-end gap-2 rounded-lg border bg-card p-2 focus-within:border-ring">
           <textarea
             aria-label="Your message"
             placeholder="Describe what you need, or what has changed"
@@ -53,13 +53,13 @@ function MessageItem({ message }: { message: Message }) {
   const fromLead = message.author === "lead"
   return (
     <li className={cn("flex flex-col", fromLead ? "items-end" : "items-start")}>
-      <p className="mb-1.5 text-xs text-muted-foreground">
-        {fromLead ? "You" : "Assistant"} · {message.created_at}
+      <p className="label mb-2">
+        {fromLead ? "You" : "Assistant"} {message.created_at}
       </p>
       <p
         className={cn(
           "leading-relaxed whitespace-pre-line",
-          fromLead ? "max-w-[85%] rounded-lg bg-primary px-4 py-3 text-primary-foreground" : "border-l-2 border-sun-3 pl-4",
+          fromLead && "max-w-[85%] rounded-lg bg-strong px-4 py-3",
         )}
       >
         {message.text}
