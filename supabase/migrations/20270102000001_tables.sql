@@ -24,15 +24,17 @@ create table people (
 create table skills (
   id         uuid primary key default gen_random_uuid(),
   name       text not null unique,                  -- 'Time series analysis'
-  group_name text not null                          -- 'Data and modelling' ("group" is a reserved word in SQL)
+  group_name text not null                          -- 'Data and modelling', 'Languages' or 'Industries'
+                                                    -- ("group" is a reserved word in SQL)
 );
 
 -- The level belongs to the skill, not to the person:
 -- someone can be senior in time series and junior in computer vision.
+-- Languages and industries have no level, so it stays empty for them.
 create table person_skills (
   person_id uuid not null references people (id) on delete cascade,
   skill_id  uuid not null references skills (id) on delete cascade,
-  level     text not null check (level in ('junior', 'mid-level', 'senior')),
+  level     text check (level in ('junior', 'mid-level', 'senior')),
   primary key (person_id, skill_id)
 );
 
@@ -110,16 +112,25 @@ create table request_versions (
 
   -- What the lead needs. Empty means "not answered yet".
   main_skill_id       uuid references skills (id),
-  extra_skill_ids     uuid[] not null default '{}',
+  -- The main skill is matched by level. A required extra skill counts at any level.
+  -- Lists of ids can't have a foreign key, so Python checks that the skills exist.
+  required_skill_ids  uuid[] not null default '{}', -- extra skills the person must have
+  preferred_skill_ids uuid[] not null default '{}', -- extra skills that would be nice
   number_of_people    integer check (number_of_people >= 1),
   accepted_levels     text[] not null default '{}'
     check (accepted_levels <@ array['junior', 'mid-level', 'senior']),
-  earliest_start      date,
-  latest_start        date,                         -- same as earliest_start when the date is fixed
-  duration_days       integer check (duration_days >= 1),   -- calendar days: March 1 to April 30 is 61
   share_of_time       numeric(5, 2) check (share_of_time > 0 and share_of_time <= 100),
   accepted_locations  text[] not null default '{}', -- cities, regions or 'remote'
   preferred_locations text[] not null default '{}',
+
+  -- When. "A 2-day workshop any time in March" is stored as
+  -- earliest_start March 1, latest_start March 30, end_date March 2, end_moves_with_start true.
+  earliest_start       date,
+  latest_start         date,                        -- same as earliest_start when the start is fixed
+  end_date             date,                        -- the last day, if work begins on earliest_start
+  end_moves_with_start boolean not null default true,   -- false: a later start doesn't move the end
+  -- Python turns this on for workshops. A default here can't depend on the type of request.
+  same_start_for_all   boolean not null default false,
 
   answer_needed_by     date,                        -- empty means "not urgent"
   answer_needed_reason text,
@@ -129,6 +140,9 @@ create table request_versions (
 
   unique (request_id, version_number),
   check (latest_start >= earliest_start),
+  check (end_date >= earliest_start),
+  constraint latest_start_is_before_a_fixed_end check (end_moves_with_start or latest_start <= end_date),
+  constraint extra_skill_is_required_or_preferred check (not required_skill_ids && preferred_skill_ids),
 
   -- An incomplete request stays a draft. Python tells the lead what is missing;
   -- this is the safety net in case Python has a bug.
@@ -140,7 +154,7 @@ create table request_versions (
       and cardinality(accepted_levels) > 0
       and earliest_start is not null
       and latest_start is not null
-      and duration_days is not null
+      and end_date is not null
       and share_of_time is not null
       and cardinality(accepted_locations) > 0
       and submitted_at is not null

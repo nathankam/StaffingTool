@@ -61,7 +61,7 @@ def data(connection):
             accepted_levels=["senior"],
             earliest_start="2027-03-01",
             latest_start="2027-03-01",
-            duration_days=61,
+            end_date="2027-04-30",
             share_of_time=100,
             accepted_locations=["France"],
             submitted_at="2027-01-06",

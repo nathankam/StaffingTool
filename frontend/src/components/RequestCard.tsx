@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { describeDates, hasFlexibleStart } from "@/lib/dates"
 import { cn } from "@/lib/utils"
 import type { StaffingRequest } from "@/types"
 
@@ -21,6 +22,8 @@ const STATUS_NAMES = {
 export function RequestCard({ request }: { request: StaffingRequest }) {
   const [notConnected, setNotConnected] = useState(false)
   const complete = request.missing.length === 0
+  // With one person or a fixed start, everyone starts together anyway.
+  const startsCanDiffer = (request.number_of_people ?? 1) > 1 && hasFlexibleStart(request)
 
   return (
     <Card>
@@ -35,9 +38,14 @@ export function RequestCard({ request }: { request: StaffingRequest }) {
       <dl className="grid grid-cols-2 gap-x-3 gap-y-4 px-5">
         <Detail label="People" value={request.number_of_people} />
         <Detail label="Seniority" value={request.seniority} />
-        <Detail label="Dates" value={request.dates} />
+        <Detail label="Dates" value={describeDates(request)} />
+        {startsCanDiffer && (
+          <Detail label="Start dates" value={request.same_start_for_all ? "The same for everyone" : "Can differ per person"} />
+        )}
         <Detail label="Share of time" value={request.share_of_time} />
         <Detail label="Location" value={request.location} />
+        {request.required_skills.length > 0 && <Detail label="Must have" value={request.required_skills.join(", ")} />}
+        {request.preferred_skills.length > 0 && <Detail label="Nice to have" value={request.preferred_skills.join(", ")} />}
         <Detail label="Answer needed by" value={request.answer_needed_by ?? "Not urgent"} />
       </dl>
 

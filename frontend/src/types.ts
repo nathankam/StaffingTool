@@ -29,9 +29,18 @@ export type StaffingRequest = {
   type: "workshop" | "scoping" | "delivery" | "support"
   status: "draft" | "submitted" | "sent_back" | "agreed" | "replaced" | "cancelled"
   main_skill: string | null
+  required_skills: string[]
+  preferred_skills: string[]
   number_of_people: number | null
   seniority: string | null
-  dates: string | null
+  /** Dates are written as "2027-03-01". */
+  earliest_start: string | null
+  /** The same as earliest_start when the start is fixed. */
+  latest_start: string | null
+  /** The last day, if work begins on earliest_start. */
+  end_date: string | null
+  end_moves_with_start: boolean
+  same_start_for_all: boolean
   share_of_time: string | null
   location: string | null
   /** Optional, so never shown as missing. */
