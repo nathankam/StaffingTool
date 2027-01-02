@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/host-grotesk";
+@import "@fontsource/space-mono/latin-400.css";
+
+/*
+  The whole look of the tool is set here: colours, fonts and corners.
+  Each variable becomes Tailwind classes, for example --color-card gives
+  "bg-card" and "text-card". The names are the ones shadcn/ui components expect.
+
+  The layout idea: no shadows and few boxes. Thin lines divide the page, as on a grid.
+*/
+@theme {
+  /* Three fonts, each with one job. All are free to use (Open Font License). */
+  --font-sans: "Inter Variable", sans-serif; /* reading */
+  --font-display: "Host Grotesk Variable", sans-serif; /* headings, names and buttons */
+  --font-mono: "Space Mono", monospace; /* small capital labels */
+
+  /* Surfaces */
+  --color-background: #fbfbf8;
+  --color-card: #fbfbf8;
+  --color-muted: #f5f4ef;
+  --color-strong: #ebe9e0;
+  --color-border: #e4e3de;
+
+  /* Text */
+  --color-foreground: #18181b;
+  --color-muted-foreground: #66666f;
+
+  /* Main buttons */
+  --color-primary: #09090b;
+  --color-primary-foreground: #fafafa;
+
+  /* The sunset, from yellow to deep red */
+  --color-sun-1: #ffaf01;
+  --color-sun-2: #ff8204;
+  --color-sun-3: #ff5229;
+  --color-sun-4: #e51300;
+  --color-sun-5: #c4001d;
+
+  /* Something the user must still do */
+  --color-attention: #fff0eb;
+  --color-attention-border: #ffb598;
+  --color-attention-foreground: #b03200;
+
+  /* Good news */
+  --color-positive: #ddf8ee;
+  --color-positive-foreground: #055737;
+
+  /* The outline around what has keyboard focus */
+  --color-ring: #ff5229;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-medium text-balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A small label in capitals, such as "DELIVERY" above a title. */
+@utility label {
+  @apply font-mono text-[11px] leading-4 text-muted-foreground uppercase;
+}

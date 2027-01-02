@@ -1,0 +1,36 @@
+{
+  // Settings for the local Supabase, used by `supabase start`.
+  // Only what differs from the defaults is listed. Everything we don't use is turned off,
+  // so there is less to download and less to explain.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "staffing-tool",
+
+  "db": {
+    "port": 54322,
+    "major_version": 17,
+    // No sample data yet. The demo users are created by backend/app/create_demo_users.py.
+    "seed": { "enabled": false }
+  },
+
+  "api": {
+    "port": 54321,
+    "schemas": ["public"]
+  },
+
+  // The web page for browsing the database: http://127.0.0.1:54323
+  "studio": { "enabled": true, "port": 54323 },
+
+  "auth": {
+    "enabled": true,
+    // Nobody can sign up. Only the demo users exist.
+    "enable_signup": false,
+    // A login lasts 8 hours, so it doesn't expire in the middle of a demo.
+    "jwt_expiry": 28800
+  },
+
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "local_smtp": { "enabled": false }
+}
